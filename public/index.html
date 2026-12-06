@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="ClipKaro is a browser-based video clip studio. Import your footage, trim multiple clips, reframe for Reels, and export MP4 without uploading files."
+    />
+    <meta name="theme-color" content="#0b0b10" />
+    <title>ClipKaro — Cut. Reframe. Post.</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-mark" viewBox="0 0 32 32">
+        <path d="M7 10.5A4.5 4.5 0 1 1 11.5 15H7z" fill="currentColor" opacity=".55" />
+        <path d="M7 21.5A4.5 4.5 0 1 0 11.5 17H7z" fill="currentColor" />
+        <path d="M22.6 8.4a2.2 2.2 0 0 1 0 3.1l-5.7 5.7 5.7 5.7a2.2 2.2 0 0 1-3.1 3.1L8.9 15.4l10.6-7a2.2 2.2 0 0 1 3.1 0Z" fill="currentColor" opacity=".9" />
+        <circle cx="24" cy="16" r="2.2" fill="#FF5C39" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></symbol>
+      <symbol id="i-scissors" viewBox="0 0 24 24"><path d="M9.6 8.3 19 3.7a1.2 1.2 0 0 1 1.1 2.1l-8.4 4.1M9.6 15.7 19 20.3a1.2 1.2 0 0 1-1.1 2.1l-8.4-4.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.2" cy="5.6" r="2.9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6.2" cy="18.4" r="2.9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.7 7.5 14.6 12l-5.9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v2.2A2.3 2.3 0 0 0 6.3 20h11.4a2.3 2.3 0 0 0 2.3-2.3v-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.5 13.5a4.2 4.2 0 0 0 5.9 0l2.5-2.5a4.2 4.2 0 0 0-5.9-5.9l-1.4 1.4M13.5 10.5a4.2 4.2 0 0 0-5.9 0L5.1 13a4.2 4.2 0 0 0 5.9 5.9l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m0 0-5-5m5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.8c0-.5.4-.8.8-.8h4.4c.4 0 .8.3.8.8V7m2.3 0-.7 12.1a1.4 1.4 0 0 1-1.4 1.4H8.8a1.4 1.4 0 0 1-1.4-1.4L6.7 7M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-split" viewBox="0 0 24 24"><path d="M12 3v18M7 7.5 3.5 12 7 16.5m10-9 3.5 4.5-3.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H14M17 8l4 4-4 4M10 12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 14 9l5.5 2L14 13l-2 5.5L10 13l-5.5-2L10 9l2-5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 16.5 19.8 19l2.5.8-2.5.8-.8 2.5-.8-2.5-2.5-.8 2.5-.8.8-2.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 20 7v5.2c0 4.4-3.2 7.2-8 8.8-4.8-1.6-8-4.4-8-8.8V7l8-3.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9h17M3.5 15h17M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/></symbol>
+      <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m12 14 4.2-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14" r="1.8" fill="currentColor"/></symbol>
+      <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m16.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-7.5 7.5M17 14v4.5A1.5 1.5 0 0 1 15.5 20h-10A1.5 1.5 0 0 1 4 18.5v-10A1.5 1.5 0 0 1 5.5 7H10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    </svg>
+
+    <div class="grain" aria-hidden="true"></div>
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <header class="site-nav" id="siteNav">
+      <a class="brand" href="/" data-nav-home>
+        <span class="brand-mark"><svg class="icon"><use href="#i-mark" /></svg></span>
+        <span class="brand-word">Clip<span>Karo</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#workflow">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <button class="nav-auth-link" type="button" data-open-auth="login">Log in</button>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-ghost" type="button" data-open-auth="login">Log in</button>
+        <button class="btn btn-primary btn-sm" type="button" data-open-auth="signup">
+          Start free
+          <svg class="icon"><use href="#i-arrow" /></svg>
+        </button>
+      </div>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false">
+        <svg class="icon"><use href="#i-menu" /></svg>
+      </button>
+    </header>
+
+    <main id="landing">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="dot"></span> Browser-based clip studio <span class="pill-mini">Made in India</span></div>
+          <h1>Long videos in.<br /><span class="grad">Scroll-stopping clips</span> out.</h1>
+          <p class="lede">
+            Paste a video link or drop a file. Cut the good part, reframe it for Reels, and export a clean MP4 — right in your browser. No watermark. No uploads.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" type="button" data-open-auth="signup">
+              Open the studio
+              <svg class="icon"><use href="#i-arrow" /></svg>
+            </button>
+            <a class="btn btn-quiet btn-lg" href="#workflow">
+              <span class="play-dot"><svg class="icon"><use href="#i-play" /></svg></span>
+              See how it works
+            </a>
+          </div>
+          <ul class="proof-list">
+            <li><svg class="icon"><use href="#i-check" /></svg> No watermark</li>
+            <li><svg class="icon"><use href="#i-check" /></svg> Files stay on device</li>
+            <li><svg class="icon"><use href="#i-check" /></svg> 9:16, 1:1, 4:5, 16:9</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="halo halo-a"></div>
+          <div class="halo halo-b"></div>
+          <div class="mock-editor">
+            <div class="mock-top">
+              <span class="mock-dots"><i></i><i></i><i></i></span>
+              <span class="mock-file">podcast-ep-42.mp4</span>
+              <span class="mock-live">● DRAFT</span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-preview">
+                <div class="mock-frame">
+                  <div class="mock-person person-a"></div>
+                  <div class="mock-person person-b"></div>
+                  <div class="mock-caption">the part everyone will share</div>
+                </div>
+                <div class="mock-controls">
+                  <span class="mock-play"><svg class="icon"><use href="#i-play" /></svg></span>
+                  <span class="mock-time">00:12.6 / 00:34.0</span>
+                  <span class="mock-badge">9:16</span>
+                </div>
+              </div>
+              <aside class="mock-side">
+                <div class="mock-label">CLIPS <b>3</b></div>
+                <div class="mock-clip active"><span>01</span><div><b>Hook</b><small>00:00 → 00:12</small></div></div>
+                <div class="mock-clip"><span>02</span><div><b>The story</b><small>00:14 → 00:29</small></div></div>
+                <div class="mock-clip"><span>03</span><div><b>Punchline</b><small>00:31 → 00:34</small></div></div>
+                <div class="mock-export">
+                  <div class="mock-export-row"><span>Export</span><b>MP4 · 1080p</b></div>
+                  <div class="mock-export-bar"><i></i></div>
+                  <small>Rendering on this device</small>
+                </div>
+              </aside>
+            </div>
+            <div class="mock-timeline">
+              <div class="mock-track"><i class="seg seg-1"></i><i class="seg seg-2"></i><i class="seg seg-3"></i><span class="playhead"></span></div>
+              <div class="mock-ticks"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span></div>
+            </div>
+          </div>
+          <div class="float-card float-a"><svg class="icon"><use href="#i-scissors" /></svg> Cut at 00:12</div>
+          <div class="float-card float-b"><svg class="icon"><use href="#i-shield" /></svg> Never uploaded</div>
+        </div>
+      </section>
+
+      <section class="strip">
+        <p>Built for the way creators actually work</p>
+        <div class="strip-items">
+          <span>Reels</span><i></i><span>Shorts</span><i></i><span>Podcast clips</span><i></i><span>Course cuts</span><i></i><span>Wedding edits</span>
+        </div>
+      </section>
+
+      <section class="section features" id="features">
+        <div class="section-head">
+          <div class="eyebrow"><span class="dot"></span> Everything in one place</div>
+          <h2>From raw footage to<br />post-ready in minutes.</h2>
+          <p>No timeline gymnastics. No exporting through three apps. Just the cuts you need, framed for the platform you're posting on.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card feature-wide">
+            <div class="feature-icon"><svg class="icon"><use href="#i-link" /></svg></div>
+            <h3>Bring in a link or a file</h3>
+            <p>Paste a direct video link or drag an MP4, WebM or MOV straight from your device. Imported links can be downloaded or sent to the editor.</p>
+            <div class="mini-input"><span>https://your-host.com/interview.mp4</span><b><svg class="icon"><use href="#i-download" /></svg></b></div>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon"><use href="#i-scissors" /></svg></div>
+            <h3>Multi-clip cutting</h3>
+            <p>Keep the best moments, split at the playhead, reorder them and remove dead air. Every clip keeps its own speed and mute setting.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon"><use href="#i-crop" /></svg></div>
+            <h3>Reframe for every feed</h3>
+            <p>Switch between 9:16, 4:5, 1:1 and 16:9. Choose the focus area and see the crop before you export.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><svg class="icon"><use href="#i-speed" /></svg></div>
+            <h3>Speed &amp; sound control</h3>
+            <p>Slow a beat down, speed through the boring part, or mute a clip while keeping the video track intact.</p>
+          </article>
+          <article class="feature-card feature-wide privacy-card">
+            <div class="privacy-glow"></div>
+            <div class="feature-icon"><svg class="icon"><use href="#i-shield" /></svg></div>
+            <h3>Your footage never leaves this device</h3>
+            <p>Trimming and rendering happen inside your browser using WebAssembly. ClipKaro only receives your login and plan details — never the video.</p>
+            <div class="privacy-badges">
+              <span><svg class="icon"><use href="#i-check" /></svg> No video uploads</span>
+              <span><svg class="icon"><use href="#i-check" /></svg> No watermark</span>
+              <span><svg class="icon"><use href="#i-check" /></svg> Full-res MP4 export</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section workflow" id="workflow">
+        <div class="section-head center">
+          <div class="eyebrow"><span class="dot"></span> Three steps. That's it.</div>
+          <h2>Your editing flow, simplified.</h2>
+        </div>
+        <div class="step-grid">
+          <article class="step-card">
+            <div class="step-number">01</div>
+            <div class="step-visual step-visual-1">
+              <div class="link-pill"><svg class="icon"><use href="#i-link" /></svg><span>video-link.mp4</span></div>
+              <div class="or-badge">or</div>
+              <div class="file-pill"><svg class="icon"><use href="#i-upload" /></svg><span>Drop file</span></div>
+            </div>
+            <h3>Import</h3>
+            <p>Drop a video from your device or paste a direct MP4 / WebM / MOV link you own.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-number">02</div>
+            <div class="step-visual step-visual-2">
+              <div class="fake-clipbar"><i></i></div>
+              <div class="fake-scissors"><svg class="icon"><use href="#i-scissors" /></svg></div>
+              <div class="fake-tag">00:12.4</div>
+            </div>
+            <h3>Cut &amp; reframe</h3>
+            <p>Trim the moment, set the pace, then pick the frame that looks right on mobile.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-number">03</div>
+            <div class="step-visual step-visual-3">
+              <div class="export-chip"><svg class="icon"><use href="#i-film" /></svg><span>clipkaro.mp4</span></div>
+              <div class="export-progress"><i></i></div>
+              <div class="export-ready"><svg class="icon"><use href="#i-check" /></svg> Ready</div>
+            </div>
+            <h3>Export</h3>
+            <p>Download a clean, watermark-free MP4 at up to 1080p. Post it anywhere.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section pricing" id="pricing">
+        <div class="pricing-copy">
+          <div class="eyebrow"><span class="dot"></span> Simple pricing</div>
+          <h2>One tool.<br />One tiny price.</h2>
+          <p>ClipKaro is free during launch beta. When the beta ends, one weekly plan unlocks the full studio. No lock-in, cancel anytime.</p>
+          <ul class="pricing-points">
+            <li><svg class="icon"><use href="#i-check" /></svg> Unlimited clips and exports</li>
+            <li><svg class="icon"><use href="#i-check" /></svg> All aspect ratios &amp; quality levels</li>
+            <li><svg class="icon"><use href="#i-check" /></svg> No watermark, ever</li>
+            <li><svg class="icon"><use href="#i-check" /></svg> Login on any device</li>
+          </ul>
+        </div>
+        <div class="price-card">
+          <div class="price-top">
+            <span class="plan-label">CREATOR WEEKLY</span>
+            <span class="beta-chip">FREE IN BETA</span>
+          </div>
+          <div class="price"><span class="rupee">₹</span><span id="landingPrice">100</span><span class="per">/week</span></div>
+          <p class="price-note">Billed weekly once paid plans open. Today, it's on the house.</p>
+          <button class="btn btn-primary btn-full" type="button" data-open-auth="signup">
+            Start clipping free
+            <svg class="icon"><use href="#i-arrow" /></svg>
+          </button>
+          <div class="price-fine">No card required during beta</div>
+          <div class="price-rule"></div>
+          <div class="price-mini"><svg class="icon"><use href="#i-lock" /></svg><span>Your files never leave your device, even on a paid plan.</span></div>
+        </div>
+      </section>
+
+      <section class="section faq" id="faq">
+        <div class="section-head">
+          <div class="eyebrow"><span class="dot"></span> Good questions</div>
+          <h2>Before you dive in.</h2>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>Which video links can I import?<svg class="icon"><use href="#i-chevron" /></svg></summary>
+            <div class="faq-body"><p>Direct video file links work best — links that end in <code>.mp4</code>, <code>.webm</code>, <code>.mov</code> or <code>.m4v</code>, and whose server allows cross-origin reads. Platform pages like YouTube, Instagram or Facebook cannot be imported: those sites don't allow it, and ClipKaro does not bypass their rules. Use links to footage you own or have permission to use.</p></div>
+          </details>
+          <details>
+            <summary>Do my videos get uploaded to a server?<svg class="icon"><use href="#i-chevron" /></svg></summary>
+            <div class="faq-body"><p>No. Your video is read in your browser and processed with WebAssembly. Only your name, email and plan details reach our login server. That also means very large files are limited by your device's memory.</p></div>
+          </details>
+          <details>
+            <summary>What can I edit?<svg class="icon"><use href="#i-chevron" /></svg></summary>
+            <div class="faq-body"><p>You can keep multiple clips, trim each one, split at the playhead, reorder, change clip speed from 0.5× to 2×, mute clips, and reframe to 9:16, 4:5, 1:1, 16:9 or the original ratio. Export is H.264 MP4 with AAC audio.</p></div>
+          </details>
+          <details>
+            <summary>How long does an export take?<svg class="icon"><use href="#i-chevron" /></svg></summary>
+            <div class="faq-body"><p>Rendering happens on your device, so it depends on the clip length and your machine. Short clips usually take under a minute. The first export downloads a ~31 MB editing engine; after that it's cached.</p></div>
+          </details>
+          <details>
+            <summary>What happens after the free beta?<svg class="icon"><use href="#i-chevron" /></svg></summary>
+            <div class="faq-body"><p>The planned Creator Weekly plan is ₹100 per week. During the launch beta every feature is free. Paid plans will open with access codes and online payment — no automatic charge happens today.</p></div>
+          </details>
+          <details>
+            <summary>Can I use this on my phone?<svg class="icon"><use href="#i-chevron" /></svg></summary>
+            <div class="faq-body"><p>The studio works on modern mobile browsers, but long or 4K exports can run out of memory. For bigger edits, use a laptop or desktop. Importing and light trims work fine on phones.</p></div>
+          </details>
+        </div>
+      </section>
+
+      <section class="final-cta">
+        <div class="final-glow"></div>
+        <div class="eyebrow"><span class="dot"></span> Your next post is in there</div>
+        <h2>Find the clip.<br /><span class="grad">Post it today.</span></h2>
+        <p>Sign in and open the studio. Your footage stays with you.</p>
+        <button class="btn btn-primary btn-lg" type="button" data-open-auth="signup">
+          Start clipping free
+          <svg class="icon"><use href="#i-arrow" /></svg>
+        </button>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="siteFooter">
+      <div class="footer-brand">
+        <a class="brand" href="/">
+          <span class="brand-mark"><svg class="icon"><use href="#i-mark" /></svg></span>
+          <span class="brand-word">Clip<span>Karo</span></span>
+        </a>
+        <p>Made for creators who'd rather post than edit.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="mailto:hello@clipkaro.app" id="footerSupportLink">Support</a>
+      </div>
+      <div class="footer-meta">
+        <span>© <span id="footerYear">2026</span> ClipKaro</span>
+        <span class="footer-note">Videos stay on your device.</span>
+      </div>
+    </footer>
+
+    <section class="app-view" id="appView" hidden>
+      <header class="app-bar">
+        <a class="brand app-brand" href="#" data-app-home>
+          <span class="brand-mark"><svg class="icon"><use href="#i-mark" /></svg></span>
+          <span class="brand-word">Clip<span>Karo</span></span>
+        </a>
+        <nav class="app-tabs" aria-label="Studio sections">
+          <button class="app-tab active" type="button" data-app-tab="editor">
+            <svg class="icon"><use href="#i-scissors" /></svg> Studio
+          </button>
+          <button class="app-tab" type="button" data-app-tab="download">
+            <svg class="icon"><use href="#i-download" /></svg> Link import
+          </button>
+        </nav>
+        <div class="app-user">
+          <button class="plan-chip" type="button" id="planChip">
+            <span class="plan-spark"><svg class="icon"><use href="#i-spark" /></svg></span>
+            <span id="planChipText">Beta access</span>
+          </button>
+          <button class="admin-chip" type="button" id="adminChip" hidden>Admin</button>
+          <div class="user-chip" id="userChip">
+            <span class="avatar" id="userAvatar">C</span>
+            <span class="user-meta"><b id="userName">Creator</b><small id="userEmail">you@example.com</small></span>
+            <button class="icon-btn" type="button" id="logoutBtn" aria-label="Log out" title="Log out">
+              <svg class="icon"><use href="#i-logout" /></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <div class="app-view-pane" id="downloadView" hidden>
+          <section class="import-hero">
+            <div class="eyebrow"><span class="dot"></span> Link import &amp; download</div>
+            <h1>Bring your footage in.</h1>
+            <p>Paste a direct video link to fetch it, download it, or open it in the editor. Your file is handled by your browser — not stored on our server.</p>
+          </section>
+
+          <section class="import-card">
+            <div class="import-tabs" role="tablist" aria-label="Import method">
+              <button class="import-tab active" type="button" data-import-tab="link" role="tab" aria-selected="true">Paste a link</button>
+              <button class="import-tab" type="button" data-import-tab="upload" role="tab" aria-selected="false">Upload a file</button>
+            </div>
+
+            <div class="import-pane" id="importLinkPane">
+              <label class="field-label" for="videoUrl">Direct video URL</label>
+              <div class="url-row">
+                <div class="url-input-wrap">
+                  <svg class="icon"><use href="#i-link" /></svg>
+                  <input id="videoUrl" type="url" inputmode="url" placeholder="https://example.com/my-video.mp4" autocomplete="off" spellcheck="false" />
+                </div>
+                <button class="btn btn-primary" type="button" id="fetchUrlBtn">Fetch video</button>
+              </div>
+              <p class="field-hint">MP4, WebM, MOV or M4V. The host must allow cross-origin reads. YouTube / Instagram page links are not supported.</p>
+              <div class="import-progress" id="importProgress" hidden>
+                <div class="import-progress-head"><span id="importStatus">Fetching…</span><button type="button" id="cancelFetchBtn" class="text-btn">Cancel</button></div>
+                <div class="progress-track"><i id="importProgressBar"></i></div>
+              </div>
+              <div class="import-error" id="importError" hidden>
+                <b>Couldn't fetch that link.</b>
+                <span id="importErrorText"></span>
+                <div class="import-error-actions">
+                  <button type="button" class="btn btn-quiet btn-sm" id="openOriginalBtn">Open original link</button>
+                  <button type="button" class="btn btn-quiet btn-sm" data-import-tab="upload">Upload instead</button>
+                </div>
+              </div>
+              <div class="import-result" id="importResult" hidden>
+                <div class="result-thumb"><video id="importResultVideo" muted playsinline preload="metadata"></video><span class="result-duration" id="importResultDuration">00:00</span></div>
+                <div class="result-meta">
+                  <b id="importResultName">video.mp4</b>
+                  <small id="importResultSize">—</small>
+                  <span class="result-ready"><svg class="icon"><use href="#i-check" /></svg> Video ready</span>
+                </div>
+                <div class="result-actions">
+                  <button class="btn btn-primary btn-sm" type="button" id="downloadFetchedBtn"><svg class="icon"><use href="#i-download" /></svg> Download</button>
+                  <button class="btn btn-quiet btn-sm" type="button" id="editFetchedBtn"><svg class="icon"><use href="#i-scissors" /></svg> Edit</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="import-pane" id="importUploadPane" hidden>
+              <div class="dropzone" id="uploadDropzone" tabindex="0" role="button" aria-label="Choose a video file">
+                <div class="dropzone-icon"><svg class="icon"><use href="#i-upload" /></svg></div>
+                <b>Drop your video here</b>
+                <span>or <u>browse files</u> · MP4, WebM, MOV, M4V</span>
+                <small>Up to 600 MB. Files stay on this device.</small>
+                <input type="file" id="uploadInput" accept="video/*,.mkv,.m4v" hidden />
+              </div>
+            </div>
+
+            <div class="import-notes">
+              <div><svg class="icon"><use href="#i-shield" /></svg><p><b>Private by design</b><span>Footage is fetched straight into browser memory.</span></p></div>
+              <div><svg class="icon"><use href="#i-clock" /></svg><p><b>Big files take a moment</b><span>Fetching depends on the source server and your connection.</span></p></div>
+              <div><svg class="icon"><use href="#i-film" /></svg><p><b>Own your source</b><span>Only import videos you have the rights to use.</span></p></div>
+            </div>
+          </section>
+
+          <section class="supported">
+            <h2>What works</h2>
+            <div class="supported-grid">
+              <div class="supported-yes">
+                <b><svg class="icon"><use href="#i-check" /></svg> Direct file links</b>
+                <p><code>https://site.com/video.mp4</code><br /><code>https://cdn.site.com/export.webm</code></p>
+              </div>
+              <div class="supported-no">
+                <b><svg class="icon"><use href="#i-x" /></svg> Platform pages</b>
+                <p>YouTube, Instagram, Facebook and similar pages are blocked by their terms and technical protections. ClipKaro won't bypass them.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="app-view-pane" id="editorView">
+          <div class="studio-empty" id="studioEmpty">
+            <div class="empty-orbit">
+              <div class="empty-icon"><svg class="icon"><use href="#i-film" /></svg></div>
+              <div class="orbit-tag orbit-a">trim</div>
+              <div class="orbit-tag orbit-b">reframe</div>
+              <div class="orbit-tag orbit-c">export</div>
+            </div>
+            <div class="eyebrow"><span class="dot"></span> Your studio is ready</div>
+            <h1>Start with a video.</h1>
+            <p>Drop a file here, or paste a direct video link. Everything is processed on this device.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" type="button" id="emptyUploadBtn"><svg class="icon"><use href="#i-upload" /></svg> Choose a file</button>
+              <button class="btn btn-quiet" type="button" id="emptyLinkBtn"><svg class="icon"><use href="#i-link" /></svg> Paste a link</button>
+            </div>
+            <span class="empty-hint">MP4, WebM, MOV · up to 600 MB</span>
+            <input type="file" id="emptyFileInput" accept="video/*,.mkv,.m4v" hidden />
+          </div>
+
+          <div class="studio" id="studioWorkspace" hidden>
+            <div class="studio-head">
+              <div class="studio-title">
+                <span class="eyebrow">CLIP STUDIO</span>
+                <h1 id="projectName">Untitled project</h1>
+                <span class="source-meta" id="sourceMeta">—</span>
+              </div>
+              <div class="studio-head-actions">
+                <div class="export-mini" id="exportMini">
+                  <span><i></i> Ready</span>
+                </div>
+                <button class="btn btn-quiet btn-sm" type="button" id="newProjectBtn"><svg class="icon"><use href="#i-plus" /></svg> New</button>
+                <button class="btn btn-quiet btn-sm" type="button" id="changeVideoBtn"><svg class="icon"><use href="#i-film" /></svg> Change video</button>
+              </div>
+            </div>
+
+            <div class="studio-grid">
+              <section class="panel preview-panel">
+                <div class="panel-head">
+                  <span class="panel-label">PREVIEW</span>
+                  <div class="preview-top-actions">
+                    <span class="ratio-chip" id="ratioChip">Original</span>
+                    <button class="icon-btn" type="button" id="previewFullscreenBtn" aria-label="Fullscreen preview" title="Fullscreen preview"><svg class="icon"><use href="#i-external" /></svg></button>
+                  </div>
+                </div>
+                <div class="preview-stage" id="previewStage">
+                  <div class="preview-frame original" id="previewFrame">
+                    <video id="previewVideo" playsinline preload="metadata"></video>
+                    <div class="frame-guide" id="frameGuide" hidden><span>9:16 safe area</span></div>
+                  </div>
+                </div>
+                <div class="transport">
+                  <div class="transport-left">
+                    <button class="icon-btn" type="button" id="skipBackBtn" aria-label="Back 1 second" title="Back 1s"><span class="skip-icon">−1s</span></button>
+                    <button class="play-btn" type="button" id="playBtn" aria-label="Play"><svg class="icon"><use href="#i-play" /></svg></button>
+                    <button class="icon-btn" type="button" id="skipFwdBtn" aria-label="Forward 1 second" title="Forward 1s"><span class="skip-icon">+1s</span></button>
+                    <span class="timecode" id="timecode">00:00.0 / 00:00.0</span>
+                  </div>
+                  <div class="transport-right">
+                    <button class="icon-btn" type="button" id="previewMuteBtn" aria-label="Mute preview" title="Mute preview"><svg class="icon"><use href="#i-sound" /></svg></button>
+                    <span class="shortcut-hint">Space to play · S to split</span>
+                  </div>
+                </div>
+
+                <div class="timeline-shell">
+                  <div class="timeline-head">
+                    <span class="panel-label">TIMELINE</span>
+                    <div class="timeline-legend"><span><i class="legend-video"></i> video</span><span><i class="legend-audio"></i> audio</span></div>
+                  </div>
+                  <div class="timeline" id="timeline">
+                    <div class="timeline-ruler" id="timelineRuler"></div>
+                    <div class="timeline-tracks" id="timelineTracks"></div>
+                    <div class="timeline-playhead" id="timelinePlayhead"><span></span></div>
+                    <input class="timeline-scrub" id="timelineScrub" type="range" min="0" max="100" step="0.05" value="0" aria-label="Seek video" />
+                  </div>
+                  <div class="timeline-footer">
+                    <span id="timelineDuration">00:00</span>
+                    <span id="clipSummary">No clips yet</span>
+                    <span id="timelineZoom">—</span>
+                  </div>
+                </div>
+              </section>
+
+              <aside class="panel controls-panel">
+                <div class="control-scroll">
+                  <section class="control-section">
+                    <div class="control-head">
+                      <h2>Clips <span class="count-badge" id="clipCount">0</span></h2>
+                      <button class="text-btn" type="button" id="selectAllBtn">Full</button>
+                    </div>
+                    <div class="clip-list" id="clipList">
+                      <div class="clip-empty">Add a clip to start building your edit.</div>
+                    </div>
+                    <div class="clip-actions">
+                      <button class="btn btn-quiet btn-sm" type="button" id="addClipBtn"><svg class="icon"><use href="#i-plus" /></svg> Add clip</button>
+                      <button class="btn btn-quiet btn-sm" type="button" id="splitClipBtn"><svg class="icon"><use href="#i-split" /></svg> Split</button>
+                    </div>
+                  </section>
+
+                  <section class="control-section" id="clipSettings" hidden>
+                    <div class="control-head">
+                      <h2>Selected clip</h2>
+                      <span class="selected-tag" id="selectedTag">Clip 1</span>
+                    </div>
+                    <div class="trim-block">
+                      <div class="trim-row">
+                        <div class="trim-label"><span>In</span><b id="inTime">00:00.0</b></div>
+                        <div class="trim-controls">
+                          <button class="mini-btn" type="button" data-nudge="in" data-amount="-0.5">−.5</button>
+                          <button class="mini-btn" type="button" data-nudge="in" data-amount="0.5">+.5</button>
+                          <button class="mini-btn set-btn" type="button" data-set-point="in">Set playhead</button>
+                        </div>
+                      </div>
+                      <input class="range-input" type="range" id="inRange" min="0" max="100" step="0.05" />
+                      <div class="trim-row out-row">
+                        <div class="trim-label"><span>Out</span><b id="outTime">00:00.0</b></div>
+                        <div class="trim-controls">
+                          <button class="mini-btn" type="button" data-nudge="out" data-amount="-0.5">−.5</button>
+                          <button class="mini-btn" type="button" data-nudge="out" data-amount="0.5">+.5</button>
+                          <button class="mini-btn set-btn" type="button" data-set-point="out">Set playhead</button>
+                        </div>
+                      </div>
+                      <input class="range-input" type="range" id="outRange" min="0" max="100" step="0.05" />
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-label"><svg class="icon"><use href="#i-speed" /></svg><span>Speed</span></div>
+                      <div class="segmented speed-seg" id="speedSeg">
+                        <button type="button" data-speed="0.5">0.5×</button>
+                        <button type="button" data-speed="0.75">0.75×</button>
+                        <button type="button" data-speed="1" class="active">1×</button>
+                        <button type="button" data-speed="1.5">1.5×</button>
+                        <button type="button" data-speed="2">2×</button>
+                      </div>
+                    </div>
+
+                    <div class="setting-row">
+                      <div class="setting-label"><svg class="icon"><use href="#i-sound" /></svg><span>Audio</span></div>
+                      <button class="toggle-btn" type="button" id="clipMuteBtn" aria-pressed="false"><span class="toggle-dot"></span><span id="clipMuteLabel">On</span></button>
+                    </div>
+
+                    <div class="clip-tools">
+                      <button class="mini-tool" type="button" id="moveClipUp"><svg class="icon"><use href="#i-up" /></svg> Move up</button>
+                      <button class="mini-tool" type="button" id="moveClipDown"><svg class="icon"><use href="#i-down" /></svg> Move down</button>
+                      <button class="mini-tool danger" type="button" id="deleteClipBtn"><svg class="icon"><use href="#i-trash" /></svg> Delete</button>
+                    </div>
+                  </section>
+
+                  <section class="control-section">
+                    <div class="control-head"><h2>Frame</h2><span class="muted-label" id="outputSizeLabel">—</span></div>
+                    <div class="ratio-grid" id="ratioGrid">
+                      <button type="button" data-ratio="original" class="active"><span class="ratio-shape r-original"></span><b>Original</b></button>
+                      <button type="button" data-ratio="9:16"><span class="ratio-shape r-916"></span><b>9:16</b></button>
+                      <button type="button" data-ratio="4:5"><span class="ratio-shape r-45"></span><b>4:5</b></button>
+                      <button type="button" data-ratio="1:1"><span class="ratio-shape r-11"></span><b>1:1</b></button>
+                      <button type="button" data-ratio="16:9"><span class="ratio-shape r-169"></span><b>16:9</b></button>
+                    </div>
+                    <div class="focus-row">
+                      <div class="focus-label">Crop focus</div>
+                      <div class="focus-grid" id="focusGrid" role="group" aria-label="Crop focus">
+                        <button type="button" data-fx="0" data-fy="0" aria-label="Top left"></button>
+                        <button type="button" data-fx="0.5" data-fy="0" aria-label="Top center"></button>
+                        <button type="button" data-fx="1" data-fy="0" aria-label="Top right"></button>
+                        <button type="button" data-fx="0" data-fy="0.5" aria-label="Middle left"></button>
+                        <button type="button" data-fx="0.5" data-fy="0.5" class="active" aria-label="Center"></button>
+                        <button type="button" data-fx="1" data-fy="0.5" aria-label="Middle right"></button>
+                        <button type="button" data-fx="0" data-fy="1" aria-label="Bottom left"></button>
+                        <button type="button" data-fx="0.5" data-fy="1" aria-label="Bottom center"></button>
+                        <button type="button" data-fx="1" data-fy="1" aria-label="Bottom right"></button>
+                      </div>
+                    </div>
+                    <div class="setting-row quality-row">
+                      <div class="setting-label"><svg class="icon"><use href="#i-film" /></svg><span>Quality</span></div>
+                      <select id="qualitySelect" class="select-input">
+                        <option value="1080">1080p</option>
+                        <option value="720">720p</option>
+                        <option value="480">480p</option>
+                      </select>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="export-box">
+                  <div class="export-head">
+                    <div>
+                      <span class="panel-label">EXPORT</span>
+                      <b id="exportSummary">Add clips to export</b>
+                    </div>
+                    <span class="export-format">MP4 · H.264</span>
+                  </div>
+                  <div class="export-progress" id="exportProgress" hidden>
+                    <div class="export-progress-head"><span id="exportStatus">Preparing engine…</span><b id="exportPercent">0%</b></div>
+                    <div class="progress-track"><i id="exportProgressBar"></i></div>
+                    <small>Keep this tab open. Rendering happens on your device.</small>
+                  </div>
+                  <div class="export-error" id="exportError" hidden></div>
+                  <div class="export-result" id="exportResult" hidden>
+                    <div class="export-result-icon"><svg class="icon"><use href="#i-check" /></svg></div>
+                    <div><b>Your clip is ready</b><small id="exportResultMeta">MP4 · 0 MB</small></div>
+                    <a class="btn btn-primary btn-sm" id="downloadExportBtn" download><svg class="icon"><use href="#i-download" /></svg> Save</a>
+                  </div>
+                  <button class="btn btn-primary btn-full export-btn" type="button" id="exportBtn">
+                    <svg class="icon"><use href="#i-spark" /></svg>
+                    <span>Export clip</span>
+                    <kbd>⌘↵</kbd>
+                  </button>
+                  <div class="export-foot"><span id="exportEstimate">First export loads a 31 MB engine</span><span id="exportTotal">0:00</span></div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <dialog class="modal auth-modal" id="authDialog">
+      <div class="modal-glow"></div>
+      <button class="modal-close icon-btn" type="button" data-close-dialog aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
+      <div class="auth-brand"><span class="brand-mark"><svg class="icon"><use href="#i-mark" /></svg></span><span class="brand-word">Clip<span>Karo</span></span></div>
+      <div class="auth-copy">
+        <h2 id="authTitle">Welcome back.</h2>
+        <p id="authSubtitle">Log in to open your studio. Your footage stays on this device.</p>
+      </div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="active" data-auth-tab="login" role="tab" aria-selected="true">Log in</button>
+        <button type="button" data-auth-tab="signup" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label class="form-field" id="nameField" hidden>
+          <span>Name</span>
+          <input type="text" name="name" id="authName" autocomplete="name" maxlength="60" placeholder="Your name" />
+        </label>
+        <label class="form-field">
+          <span>Email</span>
+          <input type="email" name="email" id="authEmail" autocomplete="email" required placeholder="you@example.com" />
+        </label>
+        <label class="form-field">
+          <span>Password</span>
+          <div class="password-wrap">
+            <input type="password" name="password" id="authPassword" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters" />
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password">Show</button>
+          </div>
+        </label>
+        <p class="form-error" id="authError" hidden></p>
+        <button class="btn btn-primary btn-full auth-submit" type="submit" id="authSubmit">
+          <span>Log in</span>
+          <svg class="icon"><use href="#i-arrow" /></svg>
+        </button>
+        <p class="auth-fine" id="authFine">By continuing, you agree to use only videos you have the right to edit.</p>
+      </form>
+      <p class="auth-switch" id="authSwitch">New here? <button type="button" data-auth-tab="signup">Create a free account</button></p>
+    </dialog>
+
+    <dialog class="modal billing-modal" id="billingDialog">
+      <div class="modal-glow"></div>
+      <button class="modal-close icon-btn" type="button" data-close-dialog aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
+      <div class="billing-head">
+        <span class="panel-label">YOUR PLAN</span>
+        <h2>Creator Weekly</h2>
+        <p id="billingStatus">You're in. Launch beta is free.</p>
+      </div>
+      <div class="billing-card">
+        <div class="billing-price"><span>₹</span><b id="billingPrice">100</b><small>/week</small></div>
+        <span class="beta-chip" id="billingBetaChip">FREE IN BETA</span>
+        <ul>
+          <li><svg class="icon"><use href="#i-check" /></svg> Unlimited clips &amp; exports</li>
+          <li><svg class="icon"><use href="#i-check" /></svg> 1080p MP4, no watermark</li>
+          <li><svg class="icon"><use href="#i-check" /></svg> Every aspect ratio</li>
+        </ul>
+      </div>
+      <div class="billing-expiry" id="billingExpiry" hidden><svg class="icon"><use href="#i-clock" /></svg><span>Plan active until <b id="billingExpiryDate">—</b></span></div>
+      <a class="btn btn-primary btn-full" id="billingPayBtn" href="#" target="_blank" rel="noopener" hidden><span id="billingPayLabel">Pay ₹100 &amp; get access</span> <svg class="icon"><use href="#i-external" /></svg></a>
+      <p class="billing-pay-note" id="billingPayNote" hidden>Payment opens in Razorpay. After paying, use the access code you receive.</p>
+      <div class="redeem-block">
+        <div class="redeem-head"><b>Have an access code?</b><span>One-time use</span></div>
+        <div class="redeem-row">
+          <input type="text" id="redeemInput" placeholder="CK-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="12" />
+          <button class="btn btn-quiet" type="button" id="redeemBtn">Apply</button>
+        </div>
+        <p class="form-error" id="redeemError" hidden></p>
+        <p class="form-success" id="redeemSuccess" hidden></p>
+      </div>
+      <p class="billing-support" id="billingSupport">Questions? <a href="mailto:hello@clipkaro.app">hello@clipkaro.app</a></p>
+      <p class="billing-fine" id="billingFine">Paid plans are switching on after beta. No automatic charge today.</p>
+    </dialog>
+
+    <dialog class="modal admin-modal" id="adminDialog">
+      <div class="modal-glow"></div>
+      <button class="modal-close icon-btn" type="button" data-close-dialog aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
+      <div class="admin-head">
+        <span class="panel-label">OWNER TOOLS</span>
+        <h2>Admin panel</h2>
+        <p>Generate access codes, grant time, and see who's in.</p>
+      </div>
+      <div class="admin-stats">
+        <div><small>USERS</small><b id="adminUsers">—</b></div>
+        <div><small>ACTIVE PLANS</small><b id="adminActive">—</b></div>
+        <div><small>UNUSED CODES</small><b id="adminCodes">—</b></div>
+      </div>
+      <div class="admin-block">
+        <div class="admin-block-head"><h3>Generate access codes</h3><span>One-time use</span></div>
+        <div class="admin-form-row">
+          <label>Days <input type="number" id="codeDays" min="1" max="365" value="7" /></label>
+          <label>How many <input type="number" id="codeCount" min="1" max="25" value="1" /></label>
+          <button class="btn btn-primary btn-sm" type="button" id="generateCodesBtn">Generate</button>
+        </div>
+        <div class="generated-codes" id="generatedCodes" hidden></div>
+      </div>
+      <div class="admin-block">
+        <div class="admin-block-head"><h3>Grant time by email</h3><span>For UPI / manual payments</span></div>
+        <div class="admin-form-row grant-row">
+          <label class="grow">Email <input type="email" id="grantEmail" placeholder="customer@email.com" /></label>
+          <label>Days <input type="number" id="grantDays" min="1" max="365" value="7" /></label>
+          <button class="btn btn-quiet btn-sm" type="button" id="grantBtn">Grant</button>
+        </div>
+        <p class="form-error" id="adminError" hidden></p>
+        <p class="form-success" id="adminSuccess" hidden></p>
+      </div>
+      <div class="admin-block">
+        <div class="admin-block-head"><h3>Recent accounts</h3><button class="text-btn" type="button" id="refreshAdminBtn">Refresh</button></div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Email</th><th>Plan ends</th><th>Joined</th></tr></thead>
+            <tbody id="adminTableBody"><tr><td colspan="3">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="modal link-modal" id="linkDialog">
+      <button class="modal-close icon-btn" type="button" data-close-dialog aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
+      <div class="link-modal-head">
+        <span class="panel-label">IMPORT</span>
+        <h2>Paste a direct video link.</h2>
+        <p>Use an MP4, WebM, MOV or M4V link you own. Platform page links won't work.</p>
+      </div>
+      <div class="url-row">
+        <div class="url-input-wrap"><svg class="icon"><use href="#i-link" /></svg><input type="url" id="quickUrl" placeholder="https://example.com/video.mp4" spellcheck="false" /></div>
+        <button class="btn btn-primary" type="button" id="quickFetchBtn">Open</button>
+      </div>
+      <p class="form-error" id="quickError" hidden></p>
+      <div class="quick-or">or <button type="button" id="quickUploadBtn">choose a file</button></div>
+      <input type="file" id="quickFileInput" accept="video/*,.mkv,.m4v" hidden />
+    </dialog>
+
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loading-mark"><svg class="icon"><use href="#i-mark" /></svg></div>
+      <span>Warming up the studio…</span>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

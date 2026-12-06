@@ -1,0 +1,18 @@
+{
+  "name": "clipkaro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-based video import, clipping and editing studio.",
+  "scripts": {
+    "dev": "bun dev-server.mjs",
+    "check": "bun build public/app.js --target=browser --outfile=/dev/null --external '/vendor/*' && bun build netlify/functions/api.mjs --target=node --outfile=/dev/null",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

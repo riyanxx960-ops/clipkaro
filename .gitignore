@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Local dev data (accounts, access codes, test artifacts)
+.data/
+.tmp/
+public/sample-test.mp4
+
+# Local env
+.env
+.env.local
+
+# OS / editor noise
+.DS_Store
+*.log
+.netlify/
