@@ -1,14 +1,17 @@
 # ClipKaro
 
-**Live:** <https://clipkaro-studio.netlify.app>
+**Live:** <https://clipkaro-studio.netlify.app>  
+**Source:** <https://github.com/riyanxx960-ops/clipkaro>
 
 A browser-based clip studio: import a direct video link or a local file, cut it into
 clips, reframe for Reels / Shorts, and export a clean MP4. Video processing happens
 on the visitor's device with `ffmpeg.wasm`; only login, plan and access-code data
 touch the server.
 
-The live site is the Netlify project `clipkaro-studio`, linked to this folder. After
-changes, redeploy with `netlify deploy --build --prod` (run `netlify login` once).
+The live site is the Netlify project `clipkaro-studio`, linked to this folder. Every
+push to `main` deploys automatically through the GitHub Actions workflow in
+`.github/workflows/deploy.yml`. For a manual deploy, run `netlify deploy --build --prod`
+(run `netlify login` once).
 
 - **Frontend:** static HTML/CSS/JS in `public/`
 - **Auth + plans:** Netlify Function 2.0 in `netlify/functions/api.mjs`
