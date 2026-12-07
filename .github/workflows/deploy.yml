@@ -19,21 +19,44 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
       - name: Install Netlify CLI
         run: npm install --global netlify-cli@27
 
       # Netlify's Free plan sometimes rejects direct production deploys with a
       # stale "credit usage exceeded" flag. Draft deploys still work, so build a
-      # draft and promote that exact deploy to production afterwards.
+      # draft, verify it, and only then promote that exact deploy to production.
       - name: Build draft deploy
         id: deploy
         run: |
           netlify deploy --build --json > "$RUNNER_TEMP/deploy.json"
-          DEPLOY_ID=$(node -e "const fs=require('fs'); console.log(JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/deploy.json','utf8')).deploy_id)")
-          echo "deploy_id=$DEPLOY_ID" >> "$GITHUB_OUTPUT"
+          node -e "
+            const fs = require('fs');
+            const deploy = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/deploy.json', 'utf8'));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'deploy_id=' + deploy.deploy_id + '\n');
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'deploy_url=' + deploy.deploy_url + '\n');
+          "
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+
+      - name: Verify draft API
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' "$DEPLOY_URL/api/config")
+            if [ "$STATUS" = "200" ]; then
+              echo "Draft API OK"
+              exit 0
+            fi
+            echo "Attempt $attempt: draft API returned $STATUS"
+            sleep 5
+          done
+          echo "Draft API failed; production was not changed"
+          exit 1
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.deploy_url }}
 
       - name: Promote to production
         run: |
@@ -47,3 +70,17 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
           DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
+
+      - name: Smoke test live API
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' https://clipkaro-studio.netlify.app/api/config)
+            if [ "$STATUS" = "200" ]; then
+              echo "Live API OK"
+              exit 0
+            fi
+            echo "Attempt $attempt: live API returned $STATUS"
+            sleep 5
+          done
+          echo "Live API is not healthy"
+          exit 1
