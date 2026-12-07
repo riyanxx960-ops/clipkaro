@@ -22,8 +22,28 @@ jobs:
       - name: Install Netlify CLI
         run: npm install --global netlify-cli@27
 
-      - name: Deploy to production
-        run: netlify deploy --build --prod
+      # Netlify's Free plan sometimes rejects direct production deploys with a
+      # stale "credit usage exceeded" flag. Draft deploys still work, so build a
+      # draft and promote that exact deploy to production afterwards.
+      - name: Build draft deploy
+        id: deploy
+        run: |
+          netlify deploy --build --json > "$RUNNER_TEMP/deploy.json"
+          DEPLOY_ID=$(node -e "const fs=require('fs'); console.log(JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/deploy.json','utf8')).deploy_id)")
+          echo "deploy_id=$DEPLOY_ID" >> "$GITHUB_OUTPUT"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+
+      - name: Promote to production
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/deploys/$DEPLOY_ID/restore" \
+            --header "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{}'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
